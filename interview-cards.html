@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Tarjetas gratis para preparar tus entrevistas de trabajo: escribe tus respuestas y practícalas en voz alta.">
+<title>Interview Flash Cards · Vanessa Flores</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one card at a time. Edit mode = template + your answer box; practice mode = question, then your answer. */
+:root{
+  --bg:#F4F6F7; --card:#FFFFFF; --ink:#0B2A4A; --ink-2:#4A6478; --line:#D5DEE4;
+  --teal:#0B3A47; --accent:#F26B1D; --accent-ink:#FFFFFF; --ok:#1E7A4F; --tip:#FFF4EC; --field:#FBFCFD;
+  --display:'Gloock',Georgia,serif; --body:'Figtree',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1620;--card:#10202C;--ink:#EAF1F5;--ink-2:#9FB3C2;--line:#23394A;--teal:#7FC4D3;--accent:#FF7A33;--accent-ink:#0A1620;--ok:#5CC48F;--tip:#2A1C12;--field:#0D1B26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A1620;--card:#10202C;--ink:#EAF1F5;--ink-2:#9FB3C2;--line:#23394A;--teal:#7FC4D3;--accent:#FF7A33;--accent-ink:#0A1620;--ok:#5CC48F;--tip:#2A1C12;--field:#0D1B26;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+header h1{font:400 clamp(28px,5vw,40px)/1.05 var(--display);margin:0;text-wrap:balance}
+header p{margin:8px 0 0;color:var(--ink-2);max-width:62ch}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--card);gap:3px}
+.mode button{font:600 14px var(--body);padding:9px 14px;border-radius:8px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--teal);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 13px var(--body);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:340px;padding:26px 24px;display:grid;gap:14px;align-content:start;min-width:0}
+.card.clickable{cursor:pointer}
+.card:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.meta{display:flex;justify-content:space-between;gap:10px;font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.meta span:last-child{color:var(--ink-2);letter-spacing:.04em}
+.q{font:400 clamp(24px,4.2vw,32px)/1.2 var(--display);margin:0;text-wrap:balance}
+.label{font:700 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0}
+.tpl{font-size:15.5px;line-height:1.6;border-left:3px solid var(--line);padding-left:14px;margin:0;color:var(--ink-2)}
+.tpl b{color:var(--accent);font-weight:600}
+.say{font-size:17px;line-height:1.6;border-left:3px solid var(--accent);padding-left:14px;margin:0;white-space:pre-wrap}
+.empty{color:var(--ink-2);font-style:italic}
+.tip{background:var(--tip);border-radius:10px;padding:12px 14px;font-size:14.5px;margin:0}
+.tip b{color:var(--accent)}
+textarea{width:100%;min-height:150px;resize:vertical;font:16px/1.55 var(--body);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--ink-2)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.b{font:600 14px var(--body);padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.b.got[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.timer{font:700 15px var(--body);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.timer.over{color:var(--accent)}
+.progress{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--line);border:0;padding:0;cursor:pointer}
+.dot.filled{background:var(--teal)}
+.dot.done{background:var(--ok)}
+.dot.cur{outline:2px solid var(--accent);outline-offset:1px}
+.foot{color:var(--ink-2);font-size:13.5px;margin:0}
+</style>
+
+<style>body{margin:0}.byline{font-size:13.5px;color:var(--ink-2);margin:0}.byline a{color:var(--accent)}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Interview flash cards</h1>
+    <p>Las preguntas que más te van a hacer, con una estructura para armar tu respuesta. Inspirado en The Interview Edit™ de Mariana &amp; Graciela Atencio. Primero escribe tus respuestas en <b>Escribir</b>; después practícalas en voz alta en <b>Practicar</b>.</p>
+  </header>
+
+  <div class="row" style="justify-content:space-between">
+    <div class="mode" role="group" aria-label="Modo">
+      <button type="button" id="mEdit" aria-pressed="true">Escribir</button>
+      <button type="button" id="mPrac" aria-pressed="false">Practicar</button>
+    </div>
+    <span class="small" id="count"></span>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+
+  <div class="card" id="card" tabindex="0"></div>
+
+  <div class="controls">
+    <div class="btns">
+      <button class="b" id="prev" type="button">← Anterior</button>
+      <button class="b primary" id="flip" type="button">Voltear</button>
+      <button class="b" id="next" type="button">Siguiente →</button>
+    </div>
+    <div class="btns">
+      <button class="b got" id="got" type="button" aria-pressed="false">✓ Me la sé</button>
+      <button class="b" id="shuffle" type="button">Mezclar</button>
+      <button class="b" id="timerBtn" type="button">Cronómetro 90s</button>
+      <span class="timer" id="timer" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="progress" id="progress" aria-label="Progreso"></div>
+  <p class="byline">Hecho por <a href="https://iamvanessaflores.com">Vanessa Flores</a>.</p>
+  <p class="foot">Tus respuestas se guardan solo en este navegador; nadie más las ve. Para tenerlas en otro lado, usa "Copiar todas" en el modo Escribir y pégalas donde quieras.</p>
+</div>
+
+<script>
+const CARDS = [
+ {cat:"Tu historia", q:"Tell me about yourself.",
+  tpl:"I'm <b>[name]</b>, a <b>[your title]</b> based in <b>[city]</b>. For the last <b>[years]</b> I've <b>[your main role, where]</b>, working with <b>[2-4 recognizable clients, teams or products]</b>. Before that, <b>[one earlier role and what you built there]</b>. What I'm proudest of is <b>[the result you're known for]</b>. That's why this role caught my attention: <b>[connect to the job description, in its own words]</b>.",
+  tip:"Quién eres, tu historia, tu impacto, y cierra conectando con la vacante. Unos 90 segundos. Cambia el final para cada empresa."},
+ {cat:"Tu historia", q:"Why are you looking for a new role? / Why this kind of role now?",
+  tpl:"Three reasons. First, <b>[reason 1, about the work]</b>. Second, <b>[reason 2, about scale or impact]</b>. Third, <b>[reason 3, about the team or what you want to learn]</b>. What you'd get is someone who <b>[the value you bring]</b>.",
+  tip:"Habla de lo que vas a construir con ellos, no de lo que necesitas tú. Tres ideas cortas, en orden."},
+ {cat:"Tu historia", q:"How do we know you'll stay?",
+  tpl:"That's a fair question, and I'd ask it too. I'm not looking for a project; I'm looking for a place to build. <b>[What changed, or how your current situation is resolved]</b>. What I know about myself is that I commit to what I build: <b>[proof: years in a role, a long client or team relationship]</b>.",
+  tip:"Si tienes un negocio propio o vienes de freelance, esta es la duda que más pesa. Que tu CV, tu LinkedIn y esta respuesta cuenten la misma historia."},
+ {cat:"Tu historia", q:"Do you have experience in a role like this?",
+  tpl:"Yes. <b>[Role / company]</b>, where I <b>[what you did, with a number]</b>. Also <b>[a second example]</b>. I enjoy <b>[what you like about that environment]</b>, and I'd bring <b>[your edge]</b> to it.",
+  tip:"Contesta \"Yes\" primero y después las pruebas."},
+ {cat:"Tu historia", q:"You seem overqualified for this role.",
+  tpl:"I see why you'd ask. The benefit for your team is that <b>[what your experience lets you do from day one]</b>. What draws me to this role is <b>[something specific from the job description]</b>, and that's the kind of work I love doing.",
+  tip:"No te defiendas. Di qué gana la empresa."},
+ {cat:"Tu historia", q:"Tell me about your side project / life outside work.",
+  tpl:"<b>[What it is]</b> is my creative outlet. <b>[One line on what it is]</b>. It keeps <b>[a skill sharp]</b>, and it lives <b>[when: weekends, evenings]</b>. My career is <b>[your field]</b>, and that's where my focus is.",
+  tip:"Corto y con cariño, sin abrir otra conversación."},
+ {cat:"Resultados", q:"What's your greatest strength?",
+  tpl:"<b>[Your strength in one phrase]</b>. When <b>[situation]</b>, I had to <b>[task]</b>. I <b>[what you did]</b>, and <b>[result, with a number if you have one]</b>. What makes me proudest is <b>[why it matters]</b>.",
+  tip:"Formato STAR: situación, tarea, acción y resultado."},
+ {cat:"Resultados", q:"Can you share results from your work?",
+  tpl:"<b>[Reach: how many pieces, channels, markets or people]</b>. <b>[Speed: how fast you delivered something]</b>. <b>[Retention: how long clients or teams have stayed with you]</b>. <b>[Quality: a rating, an award, repeat work]</b>.",
+  tip:"Una métrica es cualquier número que muestre el tamaño de tu trabajo. No tiene que ser ventas: alcance, velocidad, clientes que se quedan y calidad también cuentan."},
+ {cat:"Resultados", q:"Tell me about a project you're proud of.",
+  tpl:"<b>[Project and client]</b>. The challenge was <b>[problem]</b>. I <b>[your part]</b>. The result: <b>[outcome]</b>. It's a good example of <b>[what you like doing most]</b>.",
+  tip:"Una sola historia, contada completa en 60 a 90 segundos."},
+ {cat:"Liderazgo", q:"Tell me about a time you helped someone on your team grow.",
+  tpl:"<b>[Who, without the full name, and where they needed to grow]</b>. I <b>[what you did: feedback, a stretch project, critiques]</b>. Over <b>[time]</b>, <b>[what changed: what they started doing on their own]</b>.",
+  tip:"Si el cargo es de liderazgo, esta es la historia que más pesa."},
+ {cat:"Liderazgo", q:"Tell me about a difficult client or stakeholder.",
+  tpl:"<b>[Situation]</b>. The hard part was <b>[the tension]</b>. I <b>[what you did]</b>. In the end, <b>[how it ended, and what you'd keep doing]</b>.",
+  tip:"Nada de culpar al otro. Que se note cómo piensas cuando las cosas se complican."},
+ {cat:"Liderazgo", q:"How do you use AI in your work?",
+  tpl:"I use <b>[the tools you really use]</b> for <b>[which steps]</b>, with <b>[how you review the output]</b> as the final check. <b>[One example where it saved time or improved the work]</b>.",
+  tip:"Menciona solo las herramientas que de verdad usas."},
+ {cat:"Liderazgo", q:"What could you improve?",
+  tpl:"One area I've been working on is <b>[something real, not central to the role]</b>. I learned that <b>[what you learned]</b>. Now I <b>[how you handle it today]</b>.",
+  tip:"Tres frases: en qué estás mejorando, qué aprendiste y cómo lo manejas ahora. Que sea verdad."},
+ {cat:"Salario", q:"What are your salary expectations? (they posted a range)",
+  tpl:"I saw the posted range of <b>[$X]</b> to <b>[$Y]</b>. Where in that range is this role budgeted?",
+  tip:"Tu número mínimo vive en tu cabeza: nunca lo dices."},
+ {cat:"Salario", q:"What are your salary expectations? (no range posted)",
+  tpl:"Before we talk numbers, I'd love to understand the full scope of the role. Could you share the range budgeted for this position?",
+  tip:"Si insisten: \"Based on my research and the scope of this role, I'm looking for something between [$X] and [$Y], depending on the full compensation package.\" Deja entre 10% y 15% entre un número y otro, y después haz silencio."},
+ {cat:"Cierre", q:"Do you have any questions for us?",
+  tpl:"What are the biggest priorities for this role in the next six months? How does the team work with <b>[other teams]</b> today, and where does it get stuck? What would success look like at the end of the first year?",
+  tip:"Lleva al menos tres, específicas de cada empresa."},
+ {cat:"Cierre", q:"The brave question (ask it before you leave)",
+  tpl:"Based on our conversation, is there anything in my background that gives you pause?",
+  tip:"Saca la duda mientras todavía estás ahí. Antes de irte: \"After our conversation, I'm even more excited about this role.\" Manda el correo de agradecimiento en menos de 24 horas."},
+ {cat:"Cierre", q:"If you get stuck or ramble…",
+  tpl:"Let me make sure I'm answering that clearly.",
+  tip:"Respira, vuelve a tu punto principal y sigue, sin pedir perdón."}
+];
+const CATS=["Todas",...new Set(CARDS.map(c=>c.cat))];
+let mode="edit", cat="Todas", order=CARDS.map((_,i)=>i), pos=0, flipped=false, got=new Set(), ans={};
+try{got=new Set(JSON.parse(localStorage.getItem("ifcGot")||"[]"));ans=JSON.parse(localStorage.getItem("ifcAns")||"{}")}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function list(){return order.filter(i=>cat==="Todas"||CARDS[i].cat===cat)}
+function save(){try{localStorage.setItem("ifcGot",JSON.stringify([...got]));localStorage.setItem("ifcAns",JSON.stringify(ans))}catch(e){}}
+function render(){
+  const L=list(); if(pos>=L.length)pos=0; const i=L[pos], c=CARDS[i], mine=(ans[i]||"").trim();
+  $("mEdit").setAttribute("aria-pressed",mode==="edit");$("mPrac").setAttribute("aria-pressed",mode==="prac");
+  $("count").textContent=Object.values(ans).filter(v=>v&&v.trim()).length+" de "+CARDS.length+" respuestas escritas";
+  $("chips").innerHTML=CATS.map(k=>`<button class="chip" type="button" aria-pressed="${k===cat}" data-c="${k}">${k}</button>`).join("");
+  const card=$("card"); card.classList.toggle("clickable",mode==="prac");
+  const head=`<div class="meta"><span>${esc(c.cat)}</span><span>${pos+1} / ${L.length}</span></div><p class="q">${esc(c.q)}</p>`;
+  if(mode==="edit"){
+    card.innerHTML=head+`<p class="label">Estructura</p><p class="tpl">${c.tpl}</p>
+      <p class="tip"><b>Tip:</b> ${esc(c.tip)}</p>
+      <label class="label" for="a${i}">Tu respuesta</label>
+      <textarea id="a${i}" placeholder="Escribe tu respuesta en inglés, con tus datos reales…">${esc(ans[i]||"")}</textarea>
+      <div class="row"><button class="b" type="button" id="useTpl">Empezar con la estructura</button><button class="b" type="button" id="copyAll">Copiar todas</button><span class="small" id="msg" aria-live="polite"></span></div>`;
+    const ta=$("a"+i); ta.addEventListener("input",()=>{ans[i]=ta.value;save();$("count").textContent=Object.values(ans).filter(v=>v&&v.trim()).length+" de "+CARDS.length+" respuestas escritas";paintDots()});
+    $("useTpl").onclick=()=>{if(ta.value.trim()&&!ta.dataset.ok){$("msg").textContent="Ya tienes texto. Toca otra vez para reemplazarlo.";ta.dataset.ok=1;return}ta.value=c.tpl.replace(/<\/?b>/g,"");ans[i]=ta.value;save();ta.focus();$("msg").textContent="Reemplaza lo que está entre [corchetes]."};
+    $("copyAll").onclick=async()=>{const txt=CARDS.map((k,j)=>k.q+"\n"+((ans[j]||"").trim()||"(sin respuesta)")).join("\n\n");try{await navigator.clipboard.writeText(txt);$("msg").textContent="Copiadas."}catch(e){ta.value=txt;ta.select();$("msg").textContent="Selecciona y copia el texto del cuadro."}};
+    $("flip").hidden=true;
+  }else{
+    card.innerHTML=head+(flipped?`<p class="label">Tu respuesta</p>${mine?`<p class="say">${esc(mine)}</p>`:`<p class="say empty">Todavía no escribiste esta. Pasa a Escribir para armarla.</p>`}<p class="tip"><b>Tip:</b> ${esc(c.tip)}</p>`:`<p class="small">Contéstala en voz alta y después voltea la tarjeta.</p>`);
+    $("flip").hidden=false; $("flip").textContent=flipped?"Ver pregunta":"Voltear";
+  }
+  $("got").setAttribute("aria-pressed",got.has(i));
+  paintDots();
+}
+function paintDots(){const L=list();$("progress").innerHTML=L.map((j,k)=>`<button class="dot${got.has(j)?" done":((ans[j]||"").trim()?" filled":"")}${k===pos?" cur":""}" type="button" aria-label="Tarjeta ${k+1}" data-k="${k}"></button>`).join("")}
+function go(d){const n=list().length;pos=(pos+d+n)%n;flipped=false;stopT();render()}
+$("mEdit").onclick=()=>{mode="edit";flipped=false;render()};
+$("mPrac").onclick=()=>{mode="prac";flipped=false;render()};
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;pos=0;flipped=false;render()});
+$("progress").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;pos=+b.dataset.k;flipped=false;render()});
+$("card").addEventListener("click",e=>{if(mode!=="prac"||e.target.closest("button,textarea"))return;flipped=!flipped;render()});
+$("flip").onclick=()=>{flipped=!flipped;render()};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("got").onclick=()=>{const i=list()[pos];got.has(i)?got.delete(i):got.add(i);save();paintDots();$("got").setAttribute("aria-pressed",got.has(i))};
+$("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;flipped=false;render()};
+let t=null,left=90;
+function stopT(){clearInterval(t);t=null;$("timer").textContent="";$("timer").className="timer";$("timerBtn").textContent="Cronómetro 90s"}
+$("timerBtn").onclick=()=>{if(t){stopT();return}left=90;$("timerBtn").textContent="Parar";const tick=()=>{$("timer").textContent=(left>=0?"":"+")+Math.abs(left)+"s";$("timer").className="timer"+(left<0?" over":"");left--};tick();t=setInterval(tick,1000)};
+document.addEventListener("keydown",e=>{if(e.target.closest("button,textarea"))return;if(e.key===" "&&mode==="prac"){e.preventDefault();flipped=!flipped;render()}if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+render();
+</script>
+
+</body>
+</html>
